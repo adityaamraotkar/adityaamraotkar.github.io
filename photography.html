@@ -60,14 +60,65 @@
 <script>
 /*
   HOW TO ADD PHOTOS
-  1. Put exported JPEGs in photos/<gallery id>/ (for example photos/cars/01.jpg).
-  2. Add one line per photo: { src: "photos/cars/01.jpg", w: 3, h: 2, alt: "What is in the photo" }
-     w and h are the shape (3 by 2 for landscape, 2 by 3 for portrait, 1 by 1 for square).
+  1. Put web-sized JPEGs (about 2000px on the long side) in photos/<gallery id>/ and smaller
+     grid versions (about 900px) in photos/<gallery id>/thumb/ (for example photos/cars/01.jpg).
+  2. Add one line per photo: { src: "photos/cars/01.jpg", thumb: "photos/cars/thumb/01.jpg", w: 3, h: 2, alt: "What is in the photo" }
+     w and h are the shape (3 by 2 for landscape, 2 by 3 for portrait, or the pixel size). thumb is optional.
   3. Paste a Lightroom share link into album to show a "Full album" link. Leave it "" to hide it.
   Photos with no src show as striped placeholders.
 */
 var GALLERIES = [
-  { id: "cars", title: "Cars", album: "", photos: placeholders([[3,2],[2,3],[3,2],[3,2],[16,9],[2,3],[3,2],[3,2]]) },
+  { id: "ferrari-f355-gts", title: "Ferrari F355 GTS", album: "", photos: [
+    { src: "photos/ferrari-f355-gts/01.jpg", thumb: "photos/ferrari-f355-gts/thumb/01.jpg", w: 1600, h: 2000, alt: "Yellow Ferrari F355 GTS on a winding vineyard road with mountains behind" },
+    { src: "photos/ferrari-f355-gts/02.jpg", thumb: "photos/ferrari-f355-gts/thumb/02.jpg", w: 2000, h: 1333, alt: "F355 GTS badge and round taillight against a blue sky" },
+    { src: "photos/ferrari-f355-gts/03.jpg", thumb: "photos/ferrari-f355-gts/thumb/03.jpg", w: 1600, h: 2000, alt: "Prancing horse emblem on the rear grille" },
+    { src: "photos/ferrari-f355-gts/04.jpg", thumb: "photos/ferrari-f355-gts/thumb/04.jpg", w: 2000, h: 1333, alt: "Side profile of the F355 GTS beside a vineyard fence" },
+    { src: "photos/ferrari-f355-gts/05.jpg", thumb: "photos/ferrari-f355-gts/thumb/05.jpg", w: 1600, h: 2000, alt: "Front view of the F355 GTS in front of the winery" },
+    { src: "photos/ferrari-f355-gts/06.jpg", thumb: "photos/ferrari-f355-gts/thumb/06.jpg", w: 1600, h: 2000, alt: "Front wheel and Ferrari shield" },
+    { src: "photos/ferrari-f355-gts/07.jpg", thumb: "photos/ferrari-f355-gts/thumb/07.jpg", w: 1600, h: 2000, alt: "Rear three-quarter view beside roses and an oak tree" },
+    { src: "photos/ferrari-f355-gts/08.jpg", thumb: "photos/ferrari-f355-gts/thumb/08.jpg", w: 2000, h: 1333, alt: "F355 GTS framed by trees beside the vineyard" },
+    { src: "photos/ferrari-f355-gts/09.jpg", thumb: "photos/ferrari-f355-gts/thumb/09.jpg", w: 2000, h: 1333, alt: "Front three-quarter view on the vineyard road" },
+    { src: "photos/ferrari-f355-gts/10.jpg", thumb: "photos/ferrari-f355-gts/thumb/10.jpg", w: 2000, h: 1333, alt: "Wide view of the F355 GTS above a pond with mountains in the distance" },
+    { src: "photos/ferrari-f355-gts/11.jpg", thumb: "photos/ferrari-f355-gts/thumb/11.jpg", w: 1600, h: 2000, alt: "F355 GTS with the top off on a curving vineyard drive" },
+    { src: "photos/ferrari-f355-gts/12.jpg", thumb: "photos/ferrari-f355-gts/thumb/12.jpg", w: 2000, h: 1333, alt: "Steering wheel and gauges" },
+    { src: "photos/ferrari-f355-gts/13.jpg", thumb: "photos/ferrari-f355-gts/thumb/13.jpg", w: 1600, h: 2000, alt: "Gated manual shifter" },
+    { src: "photos/ferrari-f355-gts/14.jpg", thumb: "photos/ferrari-f355-gts/thumb/14.jpg", w: 1500, h: 2000, alt: "Overhead drone view of the F355 GTS on the drive" },
+    { src: "photos/ferrari-f355-gts/15.jpg", thumb: "photos/ferrari-f355-gts/thumb/15.jpg", w: 1500, h: 2000, alt: "Aerial view of the F355 GTS on the drive with the winery behind" }
+  ] },
+  { id: "porsche-911-turbo-s", title: "Porsche 911 Turbo S", album: "", photos: [
+    { src: "photos/porsche-911-turbo-s/01.jpg", thumb: "photos/porsche-911-turbo-s/thumb/01.jpg", w: 2000, h: 1250, alt: "Silver Porsche 911 Turbo S on a forest road" },
+    { src: "photos/porsche-911-turbo-s/02.jpg", thumb: "photos/porsche-911-turbo-s/thumb/02.jpg", w: 1600, h: 2000, alt: "Head-on view of the 911 Turbo S" },
+    { src: "photos/porsche-911-turbo-s/03.jpg", thumb: "photos/porsche-911-turbo-s/thumb/03.jpg", w: 1600, h: 2000, alt: "Low rear three-quarter view of the 911 Turbo S" },
+    { src: "photos/porsche-911-turbo-s/04.jpg", thumb: "photos/porsche-911-turbo-s/thumb/04.jpg", w: 1600, h: 2000, alt: "Wheel and yellow brake caliper" },
+    { src: "photos/porsche-911-turbo-s/05.jpg", thumb: "photos/porsche-911-turbo-s/thumb/05.jpg", w: 1600, h: 2000, alt: "Porsche crest on the hood" },
+    { src: "photos/porsche-911-turbo-s/06.jpg", thumb: "photos/porsche-911-turbo-s/thumb/06.jpg", w: 1600, h: 2000, alt: "Carbon side intake" },
+    { src: "photos/porsche-911-turbo-s/07.jpg", thumb: "photos/porsche-911-turbo-s/thumb/07.jpg", w: 1600, h: 2000, alt: "Rear wing and light bar among the pines" },
+    { src: "photos/porsche-911-turbo-s/08.jpg", thumb: "photos/porsche-911-turbo-s/thumb/08.jpg", w: 1600, h: 2000, alt: "Rear view on an autumn road beside a wooden fence" },
+    { src: "photos/porsche-911-turbo-s/09.jpg", thumb: "photos/porsche-911-turbo-s/thumb/09.jpg", w: 2000, h: 1333, alt: "High-angle rear view on a curving road" },
+    { src: "photos/porsche-911-turbo-s/10.jpg", thumb: "photos/porsche-911-turbo-s/thumb/10.jpg", w: 2000, h: 1250, alt: "Side profile in front of a wooden fence" },
+    { src: "photos/porsche-911-turbo-s/11.jpg", thumb: "photos/porsche-911-turbo-s/thumb/11.jpg", w: 1600, h: 2000, alt: "Front three-quarter view in the shade" },
+    { src: "photos/porsche-911-turbo-s/12.jpg", thumb: "photos/porsche-911-turbo-s/thumb/12.jpg", w: 1600, h: 2000, alt: "Open door showing the red interior" },
+    { src: "photos/porsche-911-turbo-s/13.jpg", thumb: "photos/porsche-911-turbo-s/thumb/13.jpg", w: 1600, h: 2000, alt: "Red leather interior and dashboard" },
+    { src: "photos/porsche-911-turbo-s/14.jpg", thumb: "photos/porsche-911-turbo-s/thumb/14.jpg", w: 2000, h: 1250, alt: "Gauge cluster" },
+    { src: "photos/porsche-911-turbo-s/15.jpg", thumb: "photos/porsche-911-turbo-s/thumb/15.jpg", w: 1600, h: 2000, alt: "Porsche key on a red leather seat" }
+  ] },
+  { id: "petit-le-mans", title: "Petit Le Mans", album: "", photos: [
+    { src: "photos/petit-le-mans/01.jpg", thumb: "photos/petit-le-mans/thumb/01.jpg", w: 1600, h: 2000, alt: "Cars streaming through the esses at Road Atlanta" },
+    { src: "photos/petit-le-mans/02.jpg", thumb: "photos/petit-le-mans/thumb/02.jpg", w: 1333, h: 2000, alt: "Cars with headlights on through the esses at dusk" },
+    { src: "photos/petit-le-mans/03.jpg", thumb: "photos/petit-le-mans/thumb/03.jpg", w: 1600, h: 2000, alt: "Motion-blurred cars cresting a hill" },
+    { src: "photos/petit-le-mans/04.jpg", thumb: "photos/petit-le-mans/thumb/04.jpg", w: 1600, h: 2000, alt: "Prototypes rounding a turn below the spectator area" },
+    { src: "photos/petit-le-mans/05.jpg", thumb: "photos/petit-le-mans/thumb/05.jpg", w: 1600, h: 2000, alt: "#23 Aston Martin Valkyrie panning shot" },
+    { src: "photos/petit-le-mans/06.jpg", thumb: "photos/petit-le-mans/thumb/06.jpg", w: 2000, h: 833, alt: "#23 Aston Martin Valkyrie at speed past the crowd" },
+    { src: "photos/petit-le-mans/07.jpg", thumb: "photos/petit-le-mans/thumb/07.jpg", w: 1600, h: 2000, alt: "#6 Porsche Penske prototype panning shot" },
+    { src: "photos/petit-le-mans/08.jpg", thumb: "photos/petit-le-mans/thumb/08.jpg", w: 2000, h: 833, alt: "#25 BMW prototype on track" },
+    { src: "photos/petit-le-mans/09.jpg", thumb: "photos/petit-le-mans/thumb/09.jpg", w: 1600, h: 2000, alt: "Yellow Corvette leading a pack through a turn" },
+    { src: "photos/petit-le-mans/10.jpg", thumb: "photos/petit-le-mans/thumb/10.jpg", w: 2000, h: 833, alt: "#47 Cetilar Racing GT car panning shot" },
+    { src: "photos/petit-le-mans/11.jpg", thumb: "photos/petit-le-mans/thumb/11.jpg", w: 2000, h: 1250, alt: "GT car panning shot past the tree line" },
+    { src: "photos/petit-le-mans/12.jpg", thumb: "photos/petit-le-mans/thumb/12.jpg", w: 2000, h: 833, alt: "Prototype alongside an Aston Martin GT car" },
+    { src: "photos/petit-le-mans/13.jpg", thumb: "photos/petit-le-mans/thumb/13.jpg", w: 2000, h: 833, alt: "Yellow Corvette panning shot" },
+    { src: "photos/petit-le-mans/14.jpg", thumb: "photos/petit-le-mans/thumb/14.jpg", w: 2000, h: 833, alt: "Prototypes through the hairpin" },
+    { src: "photos/petit-le-mans/15.jpg", thumb: "photos/petit-le-mans/thumb/15.jpg", w: 1333, h: 2000, alt: "Photographer in the foreground as a prototype passes" }
+  ] },
   { id: "scenery", title: "Scenery", album: "", photos: placeholders([[16,9],[3,2],[2,3],[3,2],[3,2],[2,3],[16,9]]) },
   { id: "portraits", title: "Portraits", album: "", photos: placeholders([[2,3],[2,3],[3,2],[2,3],[2,3],[4,5]]) },
   { id: "events", title: "Events", album: "", photos: placeholders([[3,2],[3,2],[2,3],[3,2],[16,9],[3,2]]) }
@@ -93,7 +144,7 @@ function placeholders(shapes) {
       flat.push({ p: p, g: g, n: i + 1, label: label });
       grid += "<button type='button' class='g-item' data-i='" + idx + "' aria-label='Open " + label + "' " +
         "style='--r:" + r.toFixed(4) + ";aspect-ratio:" + p.w + "/" + p.h + "'>" +
-        (p.src ? "<img src='" + p.src + "' alt='" + (p.alt || "") + "' loading='lazy' decoding='async'>" : "<span class='ph'>Photo " + (i + 1) + "</span>") +
+        (p.src ? "<img src='" + (p.thumb || p.src) + "' alt='" + (p.alt || "") + "' loading='lazy' decoding='async'>" : "<span class='ph'>Photo " + (i + 1) + "</span>") +
         "</button>";
     });
     sec.innerHTML = head + grid + "</div>";
