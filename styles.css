@@ -1,3 +1,7 @@
+/* JUST Sans by JUST Creative (CC BY-ND), see fonts/README.txt. Only Regular and Extra Bold are free,
+   so weights below 650 use Regular and 650 and up use Extra Bold. */
+@font-face { font-family: "JUST Sans"; src: url("fonts/JUSTSans-Regular.otf") format("opentype"); font-weight: 100 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "JUST Sans"; src: url("fonts/JUSTSans-ExBold.otf") format("opentype"); font-weight: 650 900; font-style: normal; font-display: swap; }
 :root {
     --bg: #EEF4F4;
     --panel: #FFFFFF;
@@ -15,8 +19,8 @@
     --sea-tint: #E1EEEE; --terra-tint: #F6E6DF;
     --on-ink: #FFFFFF;
     --on-link: #FFFFFF;
-    --display: "Tektur", "Arial Narrow", Arial, sans-serif;
-    --body: "Tomorrow", "Helvetica Neue", Arial, sans-serif;
+    --display: "JUST Sans", "Helvetica Neue", Arial, sans-serif;
+    --body: "JUST Sans", "Helvetica Neue", Arial, sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
