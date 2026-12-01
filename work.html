@@ -165,7 +165,12 @@
 <script>
 /* MODEL-START */
 var MONTHS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-var SITES = { "Plant A": ["LN1", "LN2", "LN3", "LN4"], "Plant B": ["LN1", "LN2"], "Plant C": ["LN1"] };
+var SITES = { "Plant A": ["LN1", "LN2"], "Plant B": ["LN1", "LN2"] };
+var MATERIALS = [
+  { id: "BM-101", proc: "In-house" },
+  { id: "BM-102", proc: "In-house" },
+  { id: "BM-103", proc: "External" }
+];
 var SCENARIOS = {
   "Base plan": "The plan as loaded, with no overrides.",
   "Scenario 1": "A customer moves a large order into January.",
@@ -184,10 +189,12 @@ function rng(seed) {
 function buildMaterials() {
   var rand = rng(20261023);
   var combos = [];
-  Object.keys(SITES).forEach(function (s) { SITES[s].forEach(function (l) { combos.push([s, l]); }); });
+  Object.keys(SITES).forEach(function (s) {
+    SITES[s].forEach(function (l) { MATERIALS.forEach(function (x) { combos.push([s, l, x]); }); });
+  });
   var mats = [];
-  for (var i = 0; i < 16; i++) {
-    var c = combos[i % combos.length];
+  for (var i = 0; i < combos.length; i++) {
+    var c = combos[i];
     var ss = Math.round((60 + rand() * 180) / 10) * 10;
     var inv0 = ss * (0.85 + rand() * 0.5);
     var demand = [], supply = [], prev = inv0;
@@ -198,8 +205,8 @@ function buildMaterials() {
       prev = prev + s - d;
     }
     mats.push({
-      id: "BM-" + (101 + i), site: c[0], line: c[1],
-      proc: i % 4 === 3 ? "External" : "In-house",
+      key: c[0] + "|" + c[1] + "|" + c[2].id,
+      id: c[2].id, site: c[0], line: c[1], proc: c[2].proc,
       ss: ss, inv0: Math.round(inv0), demand: demand, supply: supply
     });
   }
@@ -207,12 +214,12 @@ function buildMaterials() {
 }
 
 function defaultOverrides(mats) {
-  var a1 = mats.filter(function (m) { return m.site === "Plant A" && m.line === "LN1"; })[0];
-  var a2 = mats.filter(function (m) { return m.site === "Plant A" && m.line === "LN2"; })[0];
+  function find(site, line, id) { return mats.filter(function (m) { return m.site === site && m.line === line && m.id === id; })[0]; }
+  var a1 = find("Plant A", "LN1", "BM-101"), a2 = find("Plant A", "LN2", "BM-102");
   return [
-    { scen: "Scenario 1", mat: a1.id, month: 2, measure: "Demand", qty: Math.round(a1.demand[2] * 2.5) },
-    { scen: "Scenario 2", mat: a2.id, month: 1, measure: "Supply", qty: Math.round(a2.supply[1] + a2.ss * 0.8) },
-    { scen: "Scenario 2", mat: a2.id, month: 3, measure: "Supply", qty: Math.round(a2.supply[3] * 0.3) }
+    { scen: "Scenario 1", site: a1.site, line: a1.line, mat: a1.id, month: 2, measure: "Demand", qty: Math.round(a1.demand[2] * 2.5) },
+    { scen: "Scenario 2", site: a2.site, line: a2.line, mat: a2.id, month: 1, measure: "Supply", qty: Math.round(a2.supply[1] + a2.ss * 0.8) },
+    { scen: "Scenario 2", site: a2.site, line: a2.line, mat: a2.id, month: 3, measure: "Supply", qty: Math.round(a2.supply[3] * 0.3) }
   ];
 }
 
@@ -220,7 +227,7 @@ function computeBlock(mat, scen, overrides) {
   var d = mat.demand.slice(), s = mat.supply.slice(), ovD = {}, ovS = {};
   if (scen !== "Base plan") {
     overrides.forEach(function (o) {
-      if (o.scen !== scen || o.mat !== mat.id || !isFinite(o.qty)) return;
+      if (o.scen !== scen || o.site !== mat.site || o.line !== mat.line || o.mat !== mat.id || !isFinite(o.qty)) return;
       if (o.measure === "Demand") { d[o.month] = o.qty; ovD[o.month] = true; }
       else { s[o.month] = o.qty; ovS[o.month] = true; }
     });
@@ -259,9 +266,10 @@ function tier(balance, ss) {
 
 (function () {
   var mats = buildMaterials();
-  var byId = {}; mats.forEach(function (m) { byId[m.id] = m; });
+  var byId = {}; mats.forEach(function (m) { byId[m.key] = m; });
+  function keyOf(o) { return o.site + "|" + o.line + "|" + o.mat; }
   var overrides = defaultOverrides(mats);
-  var state = { site: "Plant A", line: "LN1", proc: "All", mat: overrides[0].mat, scen: "Scenario 1" };
+  var state = { site: "Plant A", line: "LN1", proc: "All", mat: keyOf(overrides[0]), scen: "Scenario 1" };
   var TIER_LABEL = { short: "Shortfall", below: "Below target", ok: "Healthy", excess: "Excess" };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -269,6 +277,10 @@ function tier(balance, ss) {
     sel.innerHTML = values.map(function (v, i) {
       return "<option value='" + v + "'" + (v === current ? " selected" : "") + ">" + (labels ? labels[i] : v) + "</option>";
     }).join("");
+  }
+
+  function label(m) {
+    return state.site === "All" || state.line === "All" ? m.id + " (" + m.site + ", " + m.line + ")" : m.id;
   }
 
   function filtered() {
@@ -287,9 +299,9 @@ function tier(balance, ss) {
     $("f-line").disabled = state.site === "All";
     opts($("f-proc"), ["All", "In-house", "External"], state.proc, ["All types", "In-house", "External"]);
     var list = filtered();
-    var ids = list.map(function (m) { return m.id; });
+    var ids = list.map(function (m) { return m.key; });
     if (state.mat !== "TOTAL" && ids.indexOf(state.mat) < 0) state.mat = ids.length ? ids[0] : "TOTAL";
-    opts($("f-mat"), ["TOTAL"].concat(ids), state.mat, ["Total of " + list.length + " materials"].concat(ids));
+    opts($("f-mat"), ["TOTAL"].concat(ids), state.mat, ["Total of " + list.length + " materials"].concat(list.map(label)));
     opts($("f-scen"), Object.keys(SCENARIOS), state.scen);
     $("scen-desc").textContent = SCENARIOS[state.scen];
   }
@@ -332,10 +344,10 @@ function tier(balance, ss) {
     var h = "<thead><tr><th class='rh' scope='col'>Material (safety stock)</th>" + MONTHS.map(function (x) { return "<th scope='col' style='text-align:center'>" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
     list.forEach(function (m) {
       var b = computeBlock(m, state.scen, overrides);
-      h += "<tr class='pick" + (m.id === state.mat ? " sel" : "") + "' data-id='" + m.id + "'><th class='rh' scope='row'>" + m.id + " (" + m.ss + ")</th>";
+      h += "<tr class='pick" + (m.key === state.mat ? " sel" : "") + "' data-id='" + m.key + "'><th class='rh' scope='row'>" + label(m) + " (" + m.ss + ")</th>";
       b.inv.forEach(function (v, i) {
         var t = tier(v, m.ss);
-        var tip = m.id + ", " + MONTHS[i] + ": " + Math.round(v) + " against safety stock of " + m.ss + ". " + TIER_LABEL[t] + ".";
+        var tip = label(m) + ", " + MONTHS[i] + ": " + Math.round(v) + " against safety stock of " + m.ss + ". " + TIER_LABEL[t] + ".";
         h += "<td class='t-" + t + "' title='" + tip + "' aria-label='" + tip + "'>" + Math.round(v) + "</td>";
       });
       h += "</tr>";
@@ -348,11 +360,12 @@ function tier(balance, ss) {
     var scenNames = Object.keys(SCENARIOS).filter(function (s) { return s !== "Base plan"; });
     var h = "<thead><tr><th>Scenario</th><th>Site</th><th>Line</th><th>Material</th><th>Month</th><th>Measure</th><th>Override qty</th><th><span style='position:absolute;left:-9999px'>Remove</span></th></tr></thead><tbody>";
     overrides.forEach(function (o, i) {
-      var m = byId[o.mat];
+      var lines = SITES[o.site] || [];
       h += "<tr data-i='" + i + "'>" +
         "<td><select data-k='scen' aria-label='Scenario'>" + scenNames.map(function (s) { return "<option" + (s === o.scen ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></td>" +
-        "<td class='ro'>" + m.site + "</td><td class='ro'>" + m.line + "</td>" +
-        "<td><select data-k='mat' aria-label='Material'>" + mats.map(function (x) { return "<option" + (x.id === o.mat ? " selected" : "") + ">" + x.id + "</option>"; }).join("") + "</select></td>" +
+        "<td><select data-k='site' aria-label='Site'>" + Object.keys(SITES).map(function (x) { return "<option" + (x === o.site ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></td>" +
+        "<td><select data-k='line' aria-label='Line'>" + lines.map(function (x) { return "<option" + (x === o.line ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></td>" +
+        "<td><select data-k='mat' aria-label='Material'>" + MATERIALS.map(function (x) { return "<option" + (x.id === o.mat ? " selected" : "") + ">" + x.id + "</option>"; }).join("") + "</select></td>" +
         "<td><select data-k='month' aria-label='Month'>" + MONTHS.map(function (x, j) { return "<option value='" + j + "'" + (j === o.month ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></td>" +
         "<td><select data-k='measure' aria-label='Measure'>" + ["Demand", "Supply"].map(function (x) { return "<option" + (x === o.measure ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></td>" +
         "<td><input type='number' min='0' step='1' data-k='qty' aria-label='Override quantity' value='" + o.qty + "'></td>" +
@@ -360,8 +373,8 @@ function tier(balance, ss) {
     });
     if (!overrides.length) h += "<tr><td colspan='8' style='color:var(--muted)'>No overrides yet. Add one to build a scenario.</td></tr>";
     $("ovr").innerHTML = h + "</tbody>";
-    var target = state.mat === "TOTAL" ? (filtered()[0] || mats[0]).id : state.mat;
-    $("add-hint").textContent = "Adds a row for " + target + " in " + (state.scen === "Base plan" ? "Scenario 1" : state.scen) + ".";
+    var t = state.mat === "TOTAL" ? (filtered()[0] || mats[0]) : byId[state.mat];
+    $("add-hint").textContent = "Adds a row for " + t.id + " (" + t.site + ", " + t.line + ") in " + (state.scen === "Base plan" ? "Scenario 1" : state.scen) + ".";
   }
 
   function renderAll() { syncSelectors(); renderBlock(); renderGrid(); renderOverrides(); }
@@ -391,6 +404,7 @@ function tier(balance, ss) {
     if (!k || k === "qty") return;
     var i = +e.target.closest("tr").getAttribute("data-i");
     overrides[i][k] = k === "month" ? +e.target.value : e.target.value;
+    if (k === "site" && SITES[overrides[i].site].indexOf(overrides[i].line) < 0) overrides[i].line = SITES[overrides[i].site][0];
     renderAll();
   });
   $("ovr").addEventListener("click", function (e) {
@@ -401,10 +415,10 @@ function tier(balance, ss) {
     $("add-ov").focus();
   });
   $("add-ov").addEventListener("click", function () {
-    var target = state.mat === "TOTAL" ? (filtered()[0] || mats[0]).id : state.mat;
+    var t = state.mat === "TOTAL" ? (filtered()[0] || mats[0]) : byId[state.mat];
     if (state.scen === "Base plan") state.scen = "Scenario 1";
-    overrides.push({ scen: state.scen, mat: target, month: 0, measure: "Demand", qty: byId[target].demand[0] });
-    state.mat = target;
+    overrides.push({ scen: state.scen, site: t.site, line: t.line, mat: t.id, month: 0, measure: "Demand", qty: t.demand[0] });
+    state.mat = t.key;
     renderAll();
     var inputs = $("ovr").querySelectorAll("input[data-k='qty']");
     if (inputs.length) inputs[inputs.length - 1].focus();
